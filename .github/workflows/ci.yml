@@ -1,0 +1,44 @@
+name: Java qualification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: workflow
+          POSTGRES_PASSWORD: ephemeral-ci-db-only
+          POSTGRES_DB: workflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: jdbc:postgresql://localhost:5432/workflow
+      DATABASE_USER: workflow
+      DATABASE_PASSWORD: ephemeral-ci-db-only
+      DEMO_ALICE_KEY: demo-ci-alice-key-not-a-secret
+      DEMO_BOB_KEY: demo-ci-bob-key-not-a-secret
+      DEMO_REVIEWER_KEY: demo-ci-reviewer-key-not-a-secret
+      DEMO_AUDITOR_KEY: demo-ci-auditor-key-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compile and test against PostgreSQL
+        run: mvn -B -ntp clean verify
+      - name: Verify packaged server with real HTTP
+        shell: bash
+        run: bash scripts/smoke.sh

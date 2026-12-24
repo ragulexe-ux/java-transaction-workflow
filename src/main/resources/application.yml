@@ -1,0 +1,35 @@
+server:
+  address: 127.0.0.1
+  port: ${APP_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  flyway:
+    enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+demo:
+  alice-key: ${DEMO_ALICE_KEY}
+  bob-key: ${DEMO_BOB_KEY}
+  reviewer-key: ${DEMO_REVIEWER_KEY}
+  auditor-key: ${DEMO_AUDITOR_KEY}
